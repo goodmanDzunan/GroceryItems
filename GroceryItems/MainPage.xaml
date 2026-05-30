@@ -1,0 +1,218 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GroceryItems.MainPage"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#F2F4F8">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- HEADER -->
+        <Grid Grid.Row="0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#6C8EEA" Offset="0"/>
+                    <GradientStop Color="#4A6CF7" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <VerticalStackLayout Padding="24,50,24,28" Spacing="20">
+
+                <!-- Title row with History button -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0"
+                           Text="Weekend List"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           VerticalOptions="Center"/>
+                    <Button Grid.Column="1"
+                            Text="📋 History"
+                            Clicked="OnHistoryClicked"
+                            BackgroundColor="Grey"
+                            TextColor="White"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            CornerRadius="20"
+                            HeightRequest="38"
+                            Padding="12,0"/>
+                </Grid>
+
+                <!-- Add item form -->
+                <Frame BackgroundColor="White"
+                       CornerRadius="16"
+                       Padding="16"
+                       HasShadow="True"
+                       BorderColor="Transparent">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Add Grocery Item"
+                               FontSize="13"
+                               TextColor="#888"
+                               FontAttributes="Bold"/>
+                        <Entry x:Name="ItemNameEntry"
+                               Placeholder="e.g. Banana, Milk, Bread…"
+                               PlaceholderColor="#BBBBBB"
+                               FontSize="15"
+                               TextColor="#333"
+                               BackgroundColor="Transparent"/>
+                        <BoxView HeightRequest="1" Color="#EEEEEE"/>
+                        <Entry x:Name="ItemPriceEntry"
+                               Placeholder="Price (e.g. R29.99)"
+                               PlaceholderColor="#BBBBBB"
+                               Keyboard="Numeric"
+                               FontSize="15"
+                               TextColor="#333"
+                               BackgroundColor="Transparent"/>
+                        <Button Text="+ Add to List"
+                                Clicked="OnAddItemClicked"
+                                BackgroundColor="#4A6CF7"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="15"
+                                CornerRadius="12"
+                                HeightRequest="48"
+                                Margin="0,4,0,0"/>
+                    </VerticalStackLayout>
+                </Frame>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- LIST -->
+        <ScrollView Grid.Row="1" Padding="16,12">
+            <VerticalStackLayout Spacing="10">
+
+                <Grid ColumnDefinitions="*,Auto" Margin="4,0">
+                    <Label Text="{Binding ItemCountDisplay}"
+                           FontAttributes="Bold"
+                           FontSize="15"
+                           TextColor="#333"
+                           VerticalOptions="Center"/>
+                    <Button Grid.Column="1"
+                            Text="🗑 Clear All"
+                            Clicked="OnClearAllClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="#FF6B6B"
+                            FontSize="13"
+                            Padding="0"/>
+                </Grid>
+
+                <CollectionView x:Name="GroceryCollectionView"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <SwipeView>
+                                <SwipeView.RightItems>
+                                    <SwipeItems Mode="Reveal">
+                                        <SwipeItem Text="Delete"
+                                                   BackgroundColor="#FF4757"
+                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteItemCommand}"
+                                                   CommandParameter="{Binding .}"/>
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
+
+                                <Frame Margin="0,0,0,8"
+                                       Padding="14,12"
+                                       BackgroundColor="White"
+                                       CornerRadius="14"
+                                       HasShadow="False"
+                                       BorderColor="#EEEEEE">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+
+                                        <Label Grid.Row="0" Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               FontAttributes="Bold"
+                                               FontSize="15"
+                                               TextColor="#333"/>
+
+                                        <Label Grid.Row="1" Grid.Column="0"
+                                               Text="{Binding PriceDisplay}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="#4A6CF7"
+                                               Margin="0,2,0,0"/>
+
+                                        <Grid Grid.Row="0" Grid.Column="1"
+                                              Grid.RowSpan="2"
+                                              ColumnDefinitions="32,36,32"
+                                              VerticalOptions="Center">
+
+                                            <Button Grid.Column="0"
+                                                    Text="−"
+                                                    FontSize="18"
+                                                    FontAttributes="Bold"
+                                                    TextColor="#4A6CF7"
+                                                    BackgroundColor="#EEF1FF"
+                                                    CornerRadius="8"
+                                                    Padding="0"
+                                                    HeightRequest="32"
+                                                    WidthRequest="32"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DecreaseCommand}"
+                                                    CommandParameter="{Binding .}"/>
+
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding Quantity}"
+                                                   FontSize="15"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#333"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center"/>
+
+                                            <Button Grid.Column="2"
+                                                    Text="+"
+                                                    FontSize="18"
+                                                    FontAttributes="Bold"
+                                                    TextColor="White"
+                                                    BackgroundColor="#4A6CF7"
+                                                    CornerRadius="8"
+                                                    Padding="0"
+                                                    HeightRequest="32"
+                                                    WidthRequest="32"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IncreaseCommand}"
+                                                    CommandParameter="{Binding .}"/>
+                                        </Grid>
+                                    </Grid>
+                                </Frame>
+                            </SwipeView>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- FOOTER -->
+        <Frame Grid.Row="2"
+               BackgroundColor="White"
+               Padding="24,16"
+               CornerRadius="0"
+               HasShadow="True"
+               BorderColor="Transparent">
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="{Binding TotalItemsDisplay}"
+                           FontSize="13"
+                           TextColor="#888"/>
+                    <Label Text="{Binding TotalPriceDisplay}"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="#333"/>
+                    <Label Text="Estimated Cost (Incl. VAT)"
+                           FontSize="11"
+                           TextColor="#AAAAAA"/>
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1"
+                        Text="Checkout"
+                        Clicked="OnCheckoutClicked"
+                        BackgroundColor="#FF6B6B"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        FontSize="16"
+                        CornerRadius="24"
+                        WidthRequest="130"
+                        HeightRequest="52"
+                        VerticalOptions="Center"/>
+            </Grid>
+        </Frame>
+
+    </Grid>
+</ContentPage>

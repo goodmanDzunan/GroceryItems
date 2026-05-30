@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GroceryItems.HistoryPage"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="#F2F4F8">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- HEADER -->
+        <Grid Grid.Row="0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#6C8EEA" Offset="0"/>
+                    <GradientStop Color="#4A6CF7" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Grid ColumnDefinitions="Auto,*" Padding="20,50,20,24">
+                <Button Grid.Column="0"
+                        Text="← Back"
+                        Clicked="OnBackClicked"
+                        BackgroundColor="Transparent"
+                        TextColor="White"
+                        FontSize="15"
+                        Padding="0"/>
+                <Label Grid.Column="1"
+                       Text="Shopping History"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+        <!-- BODY -->
+        <Grid Grid.Row="1">
+
+            <!-- Empty state label -->
+            <Label x:Name="EmptyLabel"
+                   Text="No history yet.&#10;Complete a checkout to see it here!"
+                   FontSize="15"
+                   TextColor="#AAAAAA"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="False"/>
+
+            <!-- History list -->
+            <ScrollView Padding="16,12">
+                <CollectionView x:Name="HistoryCollectionView"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+
+                            <!-- Outer border replaces deprecated Frame -->
+                            <Border Margin="0,0,0,10"
+                                    BackgroundColor="White"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 14">
+                                <Border.Stroke>
+                                    <SolidColorBrush Color="#EEEEEE"/>
+                                </Border.Stroke>
+
+                                <VerticalStackLayout>
+
+                                    <!-- Tap the header row to expand/collapse -->
+                                    <Grid ColumnDefinitions="*,Auto,Auto"
+                                          Padding="16,14">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ToggleExpandCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                        </Grid.GestureRecognizers>
+
+                                        <!-- Date + Total -->
+                                        <VerticalStackLayout Grid.Column="0">
+                                            <Label Text="{Binding Record.DateDisplay}"
+                                                   FontAttributes="Bold"
+                                                   FontSize="14"
+                                                   TextColor="#333"/>
+                                            <Label Text="{Binding Record.TotalDisplay}"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#4A6CF7"
+                                                   Margin="0,2,0,0"/>
+                                        </VerticalStackLayout>
+
+                                        <!-- Expand arrow -->
+                                        <Label Grid.Column="1"
+                                               Text="{Binding ExpandIcon}"
+                                               FontSize="18"
+                                               TextColor="#AAAAAA"
+                                               VerticalOptions="Center"
+                                               Margin="0,0,10,0"/>
+
+                                        <!-- Delete button -->
+                                        <Button Grid.Column="2"
+                                                Text="🗑"
+                                                FontSize="16"
+                                                BackgroundColor="Transparent"
+                                                TextColor="#FF6B6B"
+                                                Padding="0"
+                                                WidthRequest="36"
+                                                HeightRequest="36"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteCommand}"
+                                                CommandParameter="{Binding .}"/>
+                                    </Grid>
+
+                                    <!-- Expandable items list -->
+                                    <VerticalStackLayout IsVisible="{Binding IsExpanded}"
+                                                         Padding="16,0,16,14"
+                                                         Spacing="6">
+                                        <BoxView HeightRequest="1"
+                                                 Color="#EEEEEE"
+                                                 Margin="0,0,0,6"/>
+                                        <CollectionView ItemsSource="{Binding Items}"
+                                                        SelectionMode="None">
+                                            <CollectionView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid ColumnDefinitions="*,Auto,Auto"
+                                                          Margin="0,4">
+                                                        <Label Grid.Column="0"
+                                                               Text="{Binding Name}"
+                                                               FontSize="14"
+                                                               TextColor="#444"/>
+                                                        <Label Grid.Column="1"
+                                                               Text="{Binding Quantity, StringFormat='x{0}'}"
+                                                               FontSize="13"
+                                                               TextColor="#888"
+                                                               Margin="0,0,12,0"
+                                                               VerticalOptions="Center"/>
+                                                        <Label Grid.Column="2"
+                                                               Text="{Binding LineTotalDisplay}"
+                                                               FontSize="14"
+                                                               FontAttributes="Bold"
+                                                               TextColor="#4A6CF7"
+                                                               VerticalOptions="Center"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </CollectionView.ItemTemplate>
+                                        </CollectionView>
+                                    </VerticalStackLayout>
+
+                                </VerticalStackLayout>
+                            </Border>
+
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+
+        </Grid>
+    </Grid>
+</ContentPage>
